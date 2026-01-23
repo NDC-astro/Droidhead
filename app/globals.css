@@ -1,26 +1,261 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Light mode colors */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+    
+    /* Chat specific */
+    --user-message-bg: 221.2 83.2% 53.3%;
+    --user-message-fg: 210 40% 98%;
+    --assistant-message-bg: 210 40% 96.1%;
+    --assistant-message-fg: 0 0% 3.9%;
+    --code-bg: 220 13% 91%;
+  }
+
+  .dark {
+    /* Dark mode colors */
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+    
+    /* Chat specific */
+    --user-message-bg: 217.2 91.2% 59.8%;
+    --user-message-fg: 222.2 47.4% 11.2%;
+    --assistant-message-bg: 217.2 32.6% 17.5%;
+    --assistant-message-fg: 210 40% 98%;
+    --code-bg: 220 13% 18%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+}
+
+@layer components {
+  /* Message markdown styling */
+  .message-content {
+    @apply text-sm leading-relaxed;
+  }
+  
+  .message-content h1 {
+    @apply text-2xl font-bold mt-6 mb-4;
+  }
+  
+  .message-content h2 {
+    @apply text-xl font-bold mt-5 mb-3;
+  }
+  
+  .message-content h3 {
+    @apply text-lg font-semibold mt-4 mb-2;
+  }
+  
+  .message-content h4 {
+    @apply text-base font-semibold mt-3 mb-2;
+  }
+  
+  .message-content p {
+    @apply mb-4 last:mb-0;
+  }
+  
+  .message-content ul,
+  .message-content ol {
+    @apply mb-4 ml-6 space-y-2;
+  }
+  
+  .message-content ul {
+    @apply list-disc;
+  }
+  
+  .message-content ol {
+    @apply list-decimal;
+  }
+  
+  .message-content li {
+    @apply pl-1;
+  }
+  
+  .message-content blockquote {
+    @apply border-l-4 border-primary/50 pl-4 italic my-4;
+  }
+  
+  .message-content table {
+    @apply w-full border-collapse my-4;
+  }
+  
+  .message-content th {
+    @apply bg-muted font-semibold p-2 text-left border border-border;
+  }
+  
+  .message-content td {
+    @apply p-2 border border-border;
+  }
+  
+  .message-content a {
+    @apply text-primary underline hover:text-primary/80 transition-colors;
+  }
+  
+  .message-content code {
+    @apply bg-code-bg px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+  
+  .message-content pre {
+    @apply bg-code-bg rounded-lg p-4 overflow-x-auto my-4;
+  }
+  
+  .message-content pre code {
+    @apply bg-transparent p-0;
+  }
+  
+  .message-content hr {
+    @apply my-6 border-border;
+  }
+  
+  /* Code block styling with syntax highlighting */
+  .message-content pre code.hljs {
+    @apply block overflow-x-auto p-0;
+  }
+  
+  /* Inline code in lists */
+  .message-content li code {
+    @apply text-xs;
+  }
+  
+  /* Smooth animations */
+  .animate-message-in {
+    animation: messageIn 0.2s ease-out;
+  }
+  
+  @keyframes messageIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Typing indicator */
+  .typing-indicator {
+    animation: typingPulse 1.4s infinite;
+  }
+  
+  @keyframes typingPulse {
+    0%, 100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  
+  /* Focus visible for accessibility */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
+  }
+  
+  /* Button variants */
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50;
+  }
+  
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+  
+  .btn-ghost {
+    @apply hover:bg-accent hover:text-accent-foreground;
+  }
+  
+  .btn-destructive {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+}
+
+@layer utilities {
+  /* Text selection */
+  ::selection {
+    @apply bg-primary/30;
+  }
+  
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60;
+  }
 }
