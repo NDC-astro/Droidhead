@@ -1,65 +1,203 @@
-import Image from "next/image";
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { Header } from '@/components/Header';
+import { Sidebar } from '@/components/Sidebar';
+import { ChatWindow } from '@/components/ChatWindow';
+import { storage } from '@/lib/storage';
+import { generateId, generateConversationTitle } from '@/lib/utils';
+import type { Conversation, Message } from '@/lib/types';
 
 export default function Home() {
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isStreaming, setIsStreaming] = useState(false);
+
+  // Load conversations from storage on mount
+  useEffect(() => {
+    loadConversations();
+  }, []);
+
+  const loadConversations = async () => {
+    try {
+      const loaded = await storage.getAllConversations();
+      setConversations(loaded);
+      
+      // Set active conversation to the most recent one
+      if (loaded.length > 0 && !activeConversationId) {
+        setActiveConversationId(loaded[0].id);
+      }
+    } catch (error) {
+      console.error('Failed to load conversations:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const activeConversation = conversations.find(
+    (c) => c.id === activeConversationId
+  );
+
+  const handleNewChat = () => {
+    const newConversation: Conversation = {
+      id: generateId(),
+      title: 'New Conversation',
+      messages: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    setConversations((prev) => [newConversation, ...prev]);
+    setActiveConversationId(newConversation.id);
+    
+    // Save to storage
+    storage.saveConversation(newConversation);
+  };
+
+  const handleSelectConversation = (id: string) => {
+    setActiveConversationId(id);
+  };
+
+  const handleDeleteConversation = async (id: string) => {
+    try {
+      await storage.deleteConversation(id);
+      setConversations((prev) => prev.filter((c) => c.id !== id));
+      
+      // If deleted conversation was active, switch to another
+      if (id === activeConversationId) {
+        const remaining = conversations.filter((c) => c.id !== id);
+        setActiveConversationId(remaining.length > 0 ? remaining[0].id : null);
+      }
+    } catch (error) {
+      console.error('Failed to delete conversation:', error);
+    }
+  };
+
+  const handleClearAll = async () => {
+    try {
+      await storage.clearAllConversations();
+      setConversations([]);
+      setActiveConversationId(null);
+    } catch (error) {
+      console.error('Failed to clear conversations:', error);
+    }
+  };
+
+  const handleExport = async () => {
+    try {
+      const data = await storage.exportData();
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-chat-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Failed to export data:', error);
+      alert('Failed to export conversations');
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const text = await file.text();
+      await storage.importData(text);
+      await loadConversations();
+      alert('Conversations imported successfully');
+    } catch (error) {
+      console.error('Failed to import data:', error);
+      alert('Failed to import conversations. Please check the file format.');
+    }
+  };
+
+  const handleOpenSettings = () => {
+    // TODO: Implement settings modal
+    console.log('Open settings');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center animate-pulse">
+            <span className="text-3xl text-primary-foreground font-bold">AI</span>
+          </div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex h-screen overflow-hidden bg-background">
+      {/* Sidebar */}
+      <Sidebar
+        conversations={conversations}
+        activeConversationId={activeConversationId}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        onSelectConversation={handleSelectConversation}
+        onDeleteConversation={handleDeleteConversation}
+        onClearAll={handleClearAll}
+        onExport={handleExport}
+        onImport={handleImport}
+      />
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header
+          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+          onNewChat={handleNewChat}
+          onOpenSettings={handleOpenSettings}
+          isSidebarOpen={isSidebarOpen}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        <ChatWindow
+          isEmpty={!activeConversation || activeConversation.messages.length === 0}
+          isStreaming={isStreaming}
+        >
+          {activeConversation && activeConversation.messages.length > 0 && (
+            <div className="space-y-6">
+              {activeConversation.messages.map((message) => (
+                <div
+                  key={message.id}
+                  className="p-4 rounded-lg border border-border bg-card"
+                >
+                  <div className="font-semibold mb-2 text-sm text-muted-foreground">
+                    {message.role === 'user' ? 'You' : 'AI'}
+                  </div>
+                  <div className="text-sm">{message.content}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </ChatWindow>
+
+        {/* Input bar placeholder - will be implemented in next step */}
+        <div className="border-t border-border p-4 bg-background">
+          <div className="max-w-3xl mx-auto">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Type your message... (Input component coming in Step 5)"
+                className="flex-1 px-4 py-3 rounded-lg border border-input bg-background focus-ring"
+                disabled
+              />
+              <button
+                className="btn btn-primary px-6"
+                disabled
+              >
+                Send
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
