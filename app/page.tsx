@@ -4,9 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/Header';
 import { Sidebar } from '@/components/Sidebar';
 import { ChatWindow } from '@/components/ChatWindow';
+import { MessageBubble } from '@/components/MessageBubble';
 import { storage } from '@/lib/storage';
 import { generateId, generateConversationTitle } from '@/lib/utils';
 import type { Conversation, Message } from '@/lib/types';
+import { createSampleConversation } from '@/lib/testData';
+
 
 export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -120,6 +123,18 @@ export default function Home() {
     console.log('Open settings');
   };
 
+  const handleRetryMessage = (messageId: string) => {
+    // TODO: Implement retry logic in next step
+    console.log('Retry message:', messageId);
+  };
+
+  const handleTest = async () => {
+    const sample = createSampleConversation();
+    await storage.saveConversation(sample);
+    setConversations([sample]);
+    setActiveConversationId(sample.id);
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -162,19 +177,16 @@ export default function Home() {
           isStreaming={isStreaming}
         >
           {activeConversation && activeConversation.messages.length > 0 && (
-            <div className="space-y-6">
+            <>
               {activeConversation.messages.map((message) => (
-                <div
+                <MessageBubble
                   key={message.id}
-                  className="p-4 rounded-lg border border-border bg-card"
-                >
-                  <div className="font-semibold mb-2 text-sm text-muted-foreground">
-                    {message.role === 'user' ? 'You' : 'AI'}
-                  </div>
-                  <div className="text-sm">{message.content}</div>
-                </div>
+                  message={message}
+                  onRetry={() => handleRetryMessage(message.id)}
+                  showRetry={!!message.error}
+                />
               ))}
-            </div>
+            </>
           )}
         </ChatWindow>
 
@@ -188,9 +200,9 @@ export default function Home() {
                 className="flex-1 px-4 py-3 rounded-lg border border-input bg-background focus-ring"
                 disabled
               />
-              <button
+              <button onClick={handleTest}
                 className="btn btn-primary px-6"
-                disabled
+                
               >
                 Send
               </button>
