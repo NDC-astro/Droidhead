@@ -1,92 +1,159 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    /* Light mode colors */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-    
-    /* Chat specific */
-    --user-message-bg: 221.2 83.2% 53.3%;
-    --user-message-fg: 210 40% 98%;
-    --assistant-message-bg: 210 40% 96.1%;
-    --assistant-message-fg: 0 0% 3.9%;
-    --code-bg: 220 13% 91%;
-  }
+@theme {
+  --color-background: oklch(99.9% 0 0);                    /* ≈ white */
+  --color-foreground: oklch(3% 0.01 0);                    /* very dark gray */
+  --color-card: oklch(99.9% 0 0);
+  --color-card-foreground: oklch(3% 0.01 0);
+  --color-popover: oklch(99.9% 0 0);
+  --color-popover-foreground: oklch(3% 0.01 0);
 
-  .dark {
-    /* Dark mode colors */
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-    
-    /* Chat specific */
-    --user-message-bg: 217.2 91.2% 59.8%;
-    --user-message-fg: 222.2 47.4% 11.2%;
-    --assistant-message-bg: 217.2 32.6% 17.5%;
-    --assistant-message-fg: 210 40% 98%;
-    --code-bg: 220 13% 18%;
-  }
+  --color-primary: oklch(68% 0.18 260);                    /* ≈ hsl(221,83%,53%) */
+  --color-primary-foreground: oklch(98% 0.015 260);
+
+  --color-secondary: oklch(96.5% 0.015 260);
+  --color-secondary-foreground: oklch(12% 0.04 260);
+
+  --color-muted: oklch(96.5% 0.015 260);
+  --color-muted-foreground: oklch(62% 0.03 260);
+
+  --color-accent: oklch(96.5% 0.015 260);
+  --color-accent-foreground: oklch(12% 0.04 260);
+
+  --color-destructive: oklch(65% 0.25 25);                 /* ≈ hsl(0,84%,60%) */
+  --color-destructive-foreground: oklch(98% 0.015 260);
+
+  --color-border: oklch(92% 0.02 260);
+  --color-input: oklch(92% 0.02 260);
+  --color-ring: oklch(68% 0.18 260);
+
+  --radius: 0.5rem;
+
+  /* ── Chat-specific colors ── */
+  --color-user-message-bg: oklch(68% 0.18 260);
+  --color-user-message-fg: oklch(98% 0.015 260);
+  --color-assistant-message-bg: oklch(96.5% 0.015 260);
+  --color-assistant-message-fg: oklch(3% 0.01 0);
+  --color-code-bg: oklch(96% 0.015 260);
+
+  /* Dark mode overrides */
+  --color-background-dark: oklch(9.8% 0.04 260);           /* ≈ hsl(222,84%,4.9%) */
+  --color-foreground-dark: oklch(98% 0.015 260);
+  --color-card-dark: oklch(9.8% 0.04 260);
+  --color-card-foreground-dark: oklch(98% 0.015 260);
+  --color-popover-dark: oklch(9.8% 0.04 260);
+  --color-popover-foreground-dark: oklch(98% 0.015 260);
+
+  --color-primary-dark: oklch(72% 0.16 255);               /* ≈ hsl(217,91%,60%) */
+  --color-primary-foreground-dark: oklch(12% 0.04 260);
+
+  --color-secondary-dark: oklch(24% 0.06 260);
+  --color-secondary-foreground-dark: oklch(98% 0.015 260);
+
+  --color-muted-dark: oklch(24% 0.06 260);
+  --color-muted-foreground-dark: oklch(78% 0.04 260);
+
+  --color-accent-dark: oklch(24% 0.06 260);
+  --color-accent-foreground-dark: oklch(98% 0.015 260);
+
+  --color-destructive-dark: oklch(38% 0.18 25);
+  --color-destructive-foreground-dark: oklch(98% 0.015 260);
+
+  --color-border-dark: oklch(24% 0.06 260);
+  --color-input-dark: oklch(24% 0.06 260);
+  --color-ring-dark: oklch(62% 0.14 255);
+
+  --color-user-message-bg-dark: oklch(72% 0.16 255);
+  --color-user-message-fg-dark: oklch(12% 0.04 260);
+  --color-assistant-message-bg-dark: oklch(24% 0.06 260);
+  --color-assistant-message-fg-dark: oklch(98% 0.015 260);
+  --color-code-bg-dark: oklch(18% 0.04 260);
 }
 
 @layer base {
+  :root {
+    @apply
+      [--background:--color-background]
+      [--foreground:--color-foreground]
+      [--card:--color-card]
+      [--card-foreground:--color-card-foreground]
+      [--popover:--color-popover]
+      [--popover-foreground:--color-popover-foreground]
+      [--primary:--color-primary]
+      [--primary-foreground:--color-primary-foreground]
+      [--secondary:--color-secondary]
+      [--secondary-foreground:--color-secondary-foreground]
+      [--muted:--color-muted]
+      [--muted-foreground:--color-muted-foreground]
+      [--accent:--color-accent]
+      [--accent-foreground:--color-accent-foreground]
+      [--destructive:--color-destructive]
+      [--destructive-foreground:--color-destructive-foreground]
+      [--border:--color-border]
+      [--input:--color-input]
+      [--ring:--color-ring]
+
+      /* chat */
+      [--user-message-bg:--color-user-message-bg]
+      [--user-message-fg:--color-user-message-fg]
+      [--assistant-message-bg:--color-assistant-message-bg]
+      [--assistant-message-fg:--color-assistant-message-fg]
+      [--code-bg:--color-code-bg];
+  }
+
+  .dark {
+    @apply
+      [--background:--color-background-dark]
+      [--foreground:--color-foreground-dark]
+      [--card:--color-card-dark]
+      [--card-foreground:--color-card-foreground-dark]
+      [--popover:--color-popover-dark]
+      [--popover-foreground:--color-popover-foreground-dark]
+      [--primary:--color-primary-dark]
+      [--primary-foreground:--color-primary-foreground-dark]
+      [--secondary:--color-secondary-dark]
+      [--secondary-foreground:--color-secondary-foreground-dark]
+      [--muted:--color-muted-dark]
+      [--muted-foreground:--color-muted-foreground-dark]
+      [--accent:--color-accent-dark]
+      [--accent-foreground:--color-accent-foreground-dark]
+      [--destructive:--color-destructive-dark]
+      [--destructive-foreground:--color-destructive-foreground-dark]
+      [--border:--color-border-dark]
+      [--input:--color-input-dark]
+      [--ring:--color-ring-dark]
+
+      /* chat */
+      [--user-message-bg:--color-user-message-bg-dark]
+      [--user-message-fg:--color-user-message-fg-dark]
+      [--assistant-message-bg:--color-assistant-message-bg-dark]
+      [--assistant-message-fg:--color-assistant-message-fg-dark]
+      [--code-bg:--color-code-bg-dark];
+  }
+
   * {
     @apply border-border;
   }
-  
+
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
-  
-  /* Scrollbar styling */
+
+  /* Scrollbar styling remains compatible */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
-  
+
   ::-webkit-scrollbar-track {
     @apply bg-transparent;
   }
-  
+
   ::-webkit-scrollbar-thumb {
     @apply bg-muted rounded-full;
   }
-  
+
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-muted-foreground/50;
   }
@@ -212,13 +279,13 @@
   }
   
   /* Focus visible for accessibility */
-  .focus-ring {
+  /* .focus-ring {
     @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background;
   }
-  
+   */
   /* Button variants */
   .btn {
-    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-ring disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none disabled:opacity-50;
   }
   
   .btn-primary {
