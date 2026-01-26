@@ -113,11 +113,11 @@ function EmptyState() {
     <div className="flex flex-col items-center justify-center min-h-full py-12">
       {/* Welcome message */}
       <div className="text-center mb-12">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-linear-to-br from-primary to-primary/60 mb-4">
           <span className="text-3xl text-primary-foreground font-bold">AI</span>
         </div>
         <h1 className="text-3xl font-bold mb-2 gradient-text">
-          Welcome to AI Chat
+          Welcome to DroidHead Chat
         </h1>
         <p className="text-muted-foreground text-lg">
           How can I help you today?

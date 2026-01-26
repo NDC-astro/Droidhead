@@ -19,7 +19,7 @@ export function Header({
   isSidebarOpen,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="flex h-16 items-center px-4 gap-4">
         {/* Mobile menu toggle */}
         <button
@@ -36,11 +36,11 @@ export function Header({
         {/* Logo and title */}
         <div className="flex items-center gap-3 flex-1">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-linear-to-br from-primary to-primary/60 flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-lg">AI</span>
             </div>
             <h1 className="text-xl font-bold gradient-text hidden sm:block">
-              AI Chat
+              DroidHead
             </h1>
           </div>
         </div>

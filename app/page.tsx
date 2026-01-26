@@ -124,7 +124,7 @@ export default function Home() {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center animate-pulse">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-linear-to-br from-primary to-primary/60 flex items-center justify-center animate-pulse">
             <span className="text-3xl text-primary-foreground font-bold">AI</span>
           </div>
           <p className="text-muted-foreground">Loading...</p>
