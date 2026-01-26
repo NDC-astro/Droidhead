@@ -5,11 +5,10 @@ import { Header } from '@/components/Header';
 import { Sidebar } from '@/components/Sidebar';
 import { ChatWindow } from '@/components/ChatWindow';
 import { MessageBubble } from '@/components/MessageBubble';
+import { InputBar } from '@/components/InputBar';
 import { storage } from '@/lib/storage';
 import { generateId, generateConversationTitle } from '@/lib/utils';
 import type { Conversation, Message } from '@/lib/types';
-import { createSampleConversation } from '@/lib/testData';
-
 
 export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -42,6 +41,56 @@ export default function Home() {
   const activeConversation = conversations.find(
     (c) => c.id === activeConversationId
   );
+
+  const updateConversation = async (conversationId: string, updates: Partial<Conversation>) => {
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === conversationId
+          ? { ...c, ...updates, updatedAt: new Date() }
+          : c
+      )
+    );
+
+    // Save to storage
+    const updated = conversations.find((c) => c.id === conversationId);
+    if (updated) {
+      await storage.saveConversation({ ...updated, ...updates, updatedAt: new Date() });
+    }
+  };
+
+  const addMessageToConversation = async (conversationId: string, message: Message) => {
+    const conversation = conversations.find((c) => c.id === conversationId);
+    if (!conversation) return;
+
+    const updatedMessages = [...conversation.messages, message];
+    
+    // Update title if this is the first user message
+    let newTitle = conversation.title;
+    if (updatedMessages.length === 1 && message.role === 'user') {
+      newTitle = generateConversationTitle(message.content);
+    }
+
+    await updateConversation(conversationId, {
+      messages: updatedMessages,
+      title: newTitle,
+    });
+  };
+
+  const updateLastMessage = (conversationId: string, updates: Partial<Message>) => {
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== conversationId) return c;
+        
+        const messages = [...c.messages];
+        const lastIndex = messages.length - 1;
+        if (lastIndex >= 0) {
+          messages[lastIndex] = { ...messages[lastIndex], ...updates };
+        }
+        
+        return { ...c, messages, updatedAt: new Date() };
+      })
+    );
+  };
 
   const handleNewChat = () => {
     const newConversation: Conversation = {
@@ -123,16 +172,129 @@ export default function Home() {
     console.log('Open settings');
   };
 
-  const handleRetryMessage = (messageId: string) => {
-    // TODO: Implement retry logic in next step
-    console.log('Retry message:', messageId);
+  const handleSendMessage = async (content: string, files?: File[]) => {
+    if (!content.trim() && !files?.length) return;
+
+    // Create or use active conversation
+    let conversationId = activeConversationId;
+    
+    if (!conversationId) {
+      // Create new conversation
+      const newConversation: Conversation = {
+        id: generateId(),
+        title: 'New Conversation',
+        messages: [],
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      
+      setConversations((prev) => [newConversation, ...prev]);
+      setActiveConversationId(newConversation.id);
+      await storage.saveConversation(newConversation);
+      conversationId = newConversation.id;
+    }
+
+    // Add user message
+    const userMessage: Message = {
+      id: generateId(),
+      role: 'user',
+      content,
+      timestamp: new Date(),
+    };
+
+    await addMessageToConversation(conversationId, userMessage);
+
+    // Add streaming assistant message
+    const assistantMessage: Message = {
+      id: generateId(),
+      role: 'assistant',
+      content: '',
+      timestamp: new Date(),
+      isStreaming: true,
+    };
+
+    await addMessageToConversation(conversationId, assistantMessage);
+    setIsStreaming(true);
+
+    // Simulate API call with streaming
+    try {
+      await simulateStreamingResponse(conversationId, assistantMessage.id, content);
+    } catch (error) {
+      console.error('Failed to get response:', error);
+      updateLastMessage(conversationId, {
+        isStreaming: false,
+        error: 'Failed to get response. Please try again.',
+      });
+    } finally {
+      setIsStreaming(false);
+    }
   };
 
-  const handleTest = async () => {
-    const sample = createSampleConversation();
-    await storage.saveConversation(sample);
-    setConversations([sample]);
-    setActiveConversationId(sample.id);
+  const simulateStreamingResponse = async (
+    conversationId: string,
+    messageId: string,
+    userContent: string
+  ) => {
+    // This is a placeholder - will be replaced with actual API call in next step
+    const mockResponse = `I received your message: "${userContent}"\n\nThis is a simulated response. In the next step, we'll connect to a real LLM API to get actual AI responses.\n\n**Features working:**\n- ✅ Message input\n- ✅ Streaming simulation\n- ✅ Conversation persistence\n- ✅ Markdown rendering\n\n\`\`\`javascript\n// Next: Connect to OpenAI/Anthropic API\nconst response = await fetch('/api/chat', {\n  method: 'POST',\n  body: JSON.stringify({ message: userContent })\n});\n\`\`\``;
+
+    const words = mockResponse.split(' ');
+    let accumulated = '';
+
+    for (let i = 0; i < words.length; i++) {
+      accumulated += (i > 0 ? ' ' : '') + words[i];
+      
+      updateLastMessage(conversationId, {
+        content: accumulated,
+      });
+
+      // Simulate streaming delay
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    // Mark as complete
+    updateLastMessage(conversationId, {
+      isStreaming: false,
+    });
+
+    // Save final state
+    const conversation = conversations.find((c) => c.id === conversationId);
+    if (conversation) {
+      await storage.saveConversation(conversation);
+    }
+  };
+
+  const handleStopGeneration = () => {
+    if (!activeConversationId) return;
+    
+    // Stop streaming
+    setIsStreaming(false);
+    updateLastMessage(activeConversationId, {
+      isStreaming: false,
+      content: updateLastMessage.length > 0 
+        ? activeConversation?.messages[activeConversation.messages.length - 1]?.content + '\n\n[Generation stopped]'
+        : '[Generation stopped]',
+    });
+  };
+
+  const handleRetryMessage = async (messageId: string) => {
+    if (!activeConversation) return;
+
+    // Find the message and the user message before it
+    const messageIndex = activeConversation.messages.findIndex((m) => m.id === messageId);
+    if (messageIndex <= 0) return;
+
+    const userMessage = activeConversation.messages[messageIndex - 1];
+    if (userMessage.role !== 'user') return;
+
+    // Remove failed message
+    const updatedMessages = activeConversation.messages.filter((_, i) => i !== messageIndex);
+    await updateConversation(activeConversation.id, {
+      messages: updatedMessages,
+    });
+
+    // Retry with the same user message
+    await handleSendMessage(userMessage.content);
   };
 
   if (isLoading) {
@@ -190,25 +352,14 @@ export default function Home() {
           )}
         </ChatWindow>
 
-        {/* Input bar placeholder - will be implemented in next step */}
-        <div className="border-t border-border p-4 bg-background">
-          <div className="max-w-3xl mx-auto">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Type your message... (Input component coming in Step 5)"
-                className="flex-1 px-4 py-3 rounded-lg border border-input bg-background focus-ring"
-                disabled
-              />
-              <button onClick={handleTest}
-                className="btn btn-primary px-6"
-                
-              >
-                Send
-              </button>
-            </div>
-          </div>
-        </div>
+        <InputBar
+          onSendMessage={handleSendMessage}
+          onStopGeneration={handleStopGeneration}
+          isStreaming={isStreaming}
+          disabled={isLoading}
+          showTokenCount={true}
+          allowAttachments={true}
+        />
       </div>
     </div>
   );
