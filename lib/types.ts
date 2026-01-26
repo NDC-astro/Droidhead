@@ -20,6 +20,7 @@ export interface Conversation {
 
 // API configuration types
 export interface ChatConfig {
+  provider?: 'openai' | 'anthropic';
   model: string;
   temperature: number;
   maxTokens: number;
@@ -73,7 +74,8 @@ export interface StorageConversation {
 
 // Default configuration
 export const DEFAULT_CONFIG: ChatConfig = {
-  model: 'gpt-4-turbo-preview',
+  provider: 'openai',
+  model: 'gpt-5.2',
   temperature: 0.7,
   maxTokens: 2048,
   systemPrompt: 'You are a helpful AI assistant.',
