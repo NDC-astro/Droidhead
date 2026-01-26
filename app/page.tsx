@@ -8,7 +8,9 @@ import { MessageBubble } from '@/components/MessageBubble';
 import { InputBar } from '@/components/InputBar';
 import { storage } from '@/lib/storage';
 import { generateId, generateConversationTitle } from '@/lib/utils';
+import { StreamController } from '@/lib/apiClient';
 import type { Conversation, Message } from '@/lib/types';
+import { DEFAULT_CONFIG } from '@/lib/types';
 
 export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -16,6 +18,8 @@ export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [streamController, setStreamController] = useState<StreamController | null>(null);
+  const [chatConfig, setChatConfig] = useState(DEFAULT_CONFIG);
 
   // Load conversations from storage on mount
   useEffect(() => {
@@ -235,45 +239,89 @@ export default function Home() {
     messageId: string,
     userContent: string
   ) => {
-    // This is a placeholder - will be replaced with actual API call in next step
-    const mockResponse = `I received your message: "${userContent}"\n\nThis is a simulated response. In the next step, we'll connect to a real LLM API to get actual AI responses.\n\n**Features working:**\n- ✅ Message input\n- ✅ Streaming simulation\n- ✅ Conversation persistence\n- ✅ Markdown rendering\n\n\`\`\`javascript\n// Next: Connect to OpenAI/Anthropic API\nconst response = await fetch('/api/chat', {\n  method: 'POST',\n  body: JSON.stringify({ message: userContent })\n});\n\`\`\``;
+    const conversation = conversations.find((c) => c.id === conversationId);
+    if (!conversation) return;
 
-    const words = mockResponse.split(' ');
-    let accumulated = '';
+    // Create new stream controller
+    const controller = new StreamController();
+    setStreamController(controller);
 
-    for (let i = 0; i < words.length; i++) {
-      accumulated += (i > 0 ? ' ' : '') + words[i];
-      
-      updateLastMessage(conversationId, {
-        content: accumulated,
+    // Prepare messages for API
+    const apiMessages = conversation.messages
+      .filter((m) => !m.isStreaming && !m.error)
+      .map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
+    // Add system prompt if configured
+    if (chatConfig.systemPrompt) {
+      apiMessages.unshift({
+        role: 'system',
+        content: chatConfig.systemPrompt,
       });
-
-      // Simulate streaming delay
-      await new Promise((resolve) => setTimeout(resolve, 50));
     }
 
-    // Mark as complete
-    updateLastMessage(conversationId, {
-      isStreaming: false,
-    });
+    let accumulated = '';
 
-    // Save final state
-    const conversation = conversations.find((c) => c.id === conversationId);
-    if (conversation) {
-      await storage.saveConversation(conversation);
+    try {
+      await controller.stream(
+        apiMessages,
+        chatConfig,
+        {
+          onContent: (content: string) => {
+            accumulated += content;
+            updateLastMessage(conversationId, {
+              content: accumulated,
+            });
+          },
+          onFinish: () => {
+            updateLastMessage(conversationId, {
+              isStreaming: false,
+            });
+            
+            // Save final state
+            const conv = conversations.find((c) => c.id === conversationId);
+            if (conv) {
+              storage.saveConversation(conv);
+            }
+          },
+          onError: (error: string) => {
+            updateLastMessage(conversationId, {
+              isStreaming: false,
+              error: error || 'Failed to get response',
+            });
+          },
+        }
+      );
+    } catch (error) {
+      console.error('Stream error:', error);
+      updateLastMessage(conversationId, {
+        isStreaming: false,
+        error: error instanceof Error ? error.message : 'Failed to get response',
+      });
+    } finally {
+      setStreamController(null);
     }
   };
 
   const handleStopGeneration = () => {
     if (!activeConversationId) return;
     
+    // Abort the stream
+    if (streamController) {
+      streamController.abort();
+    }
+    
     // Stop streaming
     setIsStreaming(false);
+    
+    const currentMessage = activeConversation?.messages[activeConversation.messages.length - 1];
+    const currentContent = currentMessage?.content || '';
+    
     updateLastMessage(activeConversationId, {
       isStreaming: false,
-      content: updateLastMessage.length > 0 
-        ? activeConversation?.messages[activeConversation.messages.length - 1]?.content + '\n\n[Generation stopped]'
-        : '[Generation stopped]',
+      content: currentContent + (currentContent ? '\n\n' : '') + '[Generation stopped by user]',
     });
   };
 
